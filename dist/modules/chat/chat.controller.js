@@ -1,0 +1,14 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const authentication_1 = require("../../middleware/authentication");
+const chat_service_1 = require("./chat.service");
+const validation_1 = require("../../middleware/validation");
+const multer_cloud_1 = require("../../middleware/multer.cloud");
+const chat_validation_1 = require("./chat.validation");
+const chatRouter = (0, express_1.Router)({ mergeParams: true });
+const CS = new chat_service_1.ChatService;
+chatRouter.get("/", (0, authentication_1.Authentication)(), CS.getChat);
+chatRouter.get("/group/:groupId", (0, authentication_1.Authentication)(), CS.getGroupChat);
+chatRouter.post("/group", (0, authentication_1.Authentication)(), (0, validation_1.validation)(chat_validation_1.createGroupChatSchema), (0, multer_cloud_1.multerCloud)({ fileTypes: [...multer_cloud_1.allowExtentions.image, ...multer_cloud_1.allowExtentions.video], storageType: multer_cloud_1.StorageEnum.cloud }).single("attachment"), CS.createGroupChat);
+exports.default = chatRouter;
