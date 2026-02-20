@@ -1,5 +1,4 @@
 import { HydratedDocument, Model } from "mongoose";
-
 import { DbRepository } from "./db.repository";
 import AppError from "../../utils/classError";
 import { IUser } from "../models/user.model";
