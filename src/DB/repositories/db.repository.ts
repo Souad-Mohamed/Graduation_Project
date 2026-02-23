@@ -66,4 +66,8 @@ export abstract class DbRepository<TDocument> {
     async findByIdAndUpdate(filter: RootFilterQuery<TDocument>, update: UpdateQuery<TDocument>, options: QueryOptions<TDocument> = { new: true }): Promise<HydratedDocument<TDocument> | null> {
         return this.model.findByIdAndUpdate(filter, update, options)
     }
+
+    async findById(filter: RootFilterQuery<TDocument>): Promise<HydratedDocument<TDocument> | null> {
+        return this.model.findById(filter)
+    }
 }

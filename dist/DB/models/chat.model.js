@@ -1,17 +1,20 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-const mongoose_1 = require("mongoose");
-const messageSchema = new mongoose_1.Schema({
-    content: { type: String, required: true },
-    createdBy: { type: mongoose_1.Schema.Types.ObjectId, ref: "User", required: true },
+exports.ChatType = void 0;
+const mongoose_1 = __importDefault(require("mongoose"));
+var ChatType;
+(function (ChatType) {
+    ChatType["dm"] = "dm";
+    ChatType["service"] = "service";
+})(ChatType || (exports.ChatType = ChatType = {}));
+const chatSchema = new mongoose_1.default.Schema({
+    chatType: { type: String, enum: ChatType, required: true },
+    participants: [
+        { type: mongoose_1.default.Schema.Types.ObjectId, ref: "User", required: true },
+    ],
 }, { timestamps: true });
-const chatSchema = new mongoose_1.Schema({
-    participants: [{ type: mongoose_1.Schema.Types.ObjectId, ref: "User", required: true }],
-    createdBy: { type: mongoose_1.Schema.Types.ObjectId, ref: "User", required: true },
-    messages: [messageSchema],
-    group: { type: String },
-    groupImage: { type: String },
-    roomId: { type: String },
-}, { timestamps: true });
-const ChatModel = mongoose_1.models.Chat || (0, mongoose_1.model)("Chat", chatSchema);
-exports.default = ChatModel;
+const chatModel = mongoose_1.default.models.Chat || mongoose_1.default.model("Chat", chatSchema);
+exports.default = chatModel;

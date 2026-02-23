@@ -1,107 +1,55 @@
 "use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.userStatus = exports.userProviders = exports.roleType = exports.genderType = void 0;
-const mongoose_1 = __importStar(require("mongoose"));
+exports.AccountStatus = exports.UserTypeEum = exports.Role = exports.genderType = void 0;
+const mongoose_1 = __importDefault(require("mongoose"));
 var genderType;
 (function (genderType) {
     genderType["male"] = "male";
     genderType["female"] = "female";
 })(genderType || (exports.genderType = genderType = {}));
-var roleType;
-(function (roleType) {
-    roleType["user"] = "user";
-    roleType["admin"] = "admin";
-    roleType["superAdmin"] = "superAdmin";
-})(roleType || (exports.roleType = roleType = {}));
-var userProviders;
-(function (userProviders) {
-    userProviders["system"] = "system";
-    userProviders["google"] = "google";
-})(userProviders || (exports.userProviders = userProviders = {}));
-var userStatus;
-(function (userStatus) {
-    userStatus["online"] = "online";
-    userStatus["offline"] = "offline";
-})(userStatus || (exports.userStatus = userStatus = {}));
-const userSchema = new mongoose_1.default.Schema({
-    fName: { type: String, minLength: 1, maxLength: 10, trim: true },
-    lName: { type: String, minLength: 1, maxLength: 10, trim: true },
-    email: { type: String, required: true, unique: true, trim: true },
-    password: { type: String, required: function () {
-            return this.provider === userProviders.google ? false : true;
-        },
-        trim: true },
-    age: { type: Number, required: function () {
-            return this.provider === userProviders.google ? false : true;
-        }, min: 18, max: 60 },
-    gender: { type: String, enum: genderType, required: function () {
-            return this.provider === userProviders.google ? false : true;
-        } },
-    role: { type: String, enum: roleType, default: roleType.user },
-    phone: { type: String },
-    address: { type: String },
-    otp: { type: String },
+var Role;
+(function (Role) {
+    Role["admin"] = "admin";
+    Role["user"] = "user";
+})(Role || (exports.Role = Role = {}));
+var UserTypeEum;
+(function (UserTypeEum) {
+    UserTypeEum["jobseeker"] = "jobseeker";
+    UserTypeEum["employer"] = "employer";
+    UserTypeEum["client"] = "client";
+})(UserTypeEum || (exports.UserTypeEum = UserTypeEum = {}));
+var AccountStatus;
+(function (AccountStatus) {
+    AccountStatus["active"] = "active";
+    AccountStatus["suspend"] = "suspend";
+    AccountStatus["deleted"] = "deleted";
+    AccountStatus["pending_profile"] = "pending_profile";
+})(AccountStatus || (exports.AccountStatus = AccountStatus = {}));
+const usersSchema = new mongoose_1.default.Schema({
+    phone: { type: String, unique: true, required: true },
+    firstName: { type: String, trim: true },
+    lastName: { type: String, trim: true },
+    age: { type: Number, max: 60, min: 15 },
+    gender: { type: String, enum: genderType },
+    city: { type: String, trim: true },
+    location: { type: String, trim: true },
+    userType: { type: String, enum: UserTypeEum },
+    accountStatus: { type: String, enum: AccountStatus },
     confirmed: { type: Boolean },
-    changeCredentials: { type: Date },
-    image: { type: String },
-    provider: { type: String, enum: userProviders, default: userProviders.system },
-    profileImage: { type: String },
-    tempProfileImage: { type: String },
-    deletedAt: { type: Date },
-    deletedBy: { type: String },
-    restoredAt: { type: Date },
-    restoredBy: { type: String },
-    friends: { type: [mongoose_1.Types.ObjectId], ref: "User" },
-    blockedBy: { type: [mongoose_1.Types.ObjectId], ref: "User" },
-    blockedUsers: { type: [mongoose_1.Types.ObjectId], ref: "User" },
-    status: { type: String, enum: userStatus, default: userStatus.offline },
-    lastActive: { type: Date },
-}, {
-    timestamps: true,
+    otp: { type: String },
+    role: { type: String, enum: Role, default: Role.user }
+}, { timestamps: true,
     toJSON: { virtuals: true },
     toObject: { virtuals: true }
 });
-userSchema.virtual("fullName").set(function (value) {
-    const [fName, lName] = value.split(" ");
-    this.set({ fName, lName });
+usersSchema.virtual("fullName").set(function (value) {
+    const [firstName, lastName] = value.split(" ");
+    this.set({ firstName, lastName });
 }).get(function () {
-    return this.fName + " " + this.lName;
+    return this.firstName + " " + this.lastName;
 });
-userSchema.pre("save", function next() {
-    console.log(this);
-});
-const userModel = mongoose_1.default.models.User || mongoose_1.default.model("User", userSchema);
+const userModel = mongoose_1.default.models.User || mongoose_1.default.model("User", usersSchema);
 exports.default = userModel;

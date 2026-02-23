@@ -1,44 +1,25 @@
-import { model, models, Schema } from "mongoose";
-import { Types } from "mongoose";
+import mongoose, { Types } from "mongoose";
 
-
-export interface IMessage{
-    content:string,
-    createdBy:Types.ObjectId,
-    createdAt?:Date,
-    updatedAt?:Date
+export enum ChatType {
+  dm = "dm",
+  service = "service",
 }
 
-
-export  interface IChat{
-    participants:Types.ObjectId[],
-    createdBy:Types.ObjectId,
-    messages:IMessage[],
-    
-    group?:string,
-    groupImage?:string,
-    roomId?:string,
-
-    createdAt:Date,
-    updatedAt:Date
+export interface IChat {
+  chatType: ChatType;
+  participants: Types.ObjectId[];
 }
 
-const messageSchema=new Schema<IMessage>({ 
-    content:{type:String,required:true},
-    createdBy:{type:Schema.Types.ObjectId,ref:"User",required:true},
-   
-},{timestamps:true})
+const chatSchema = new mongoose.Schema<IChat>(
+  {
+    chatType: { type: String, enum: ChatType, required: true },
+    participants: [
+      { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    ],
+  },
+  { timestamps: true }
+);
 
-const chatSchema=new Schema<IChat>({ 
-    participants:[{type:Schema.Types.ObjectId,ref:"User",required:true}],
-    createdBy:{type:Schema.Types.ObjectId,ref:"User",required:true},
-   messages:[messageSchema],
-    group:{type:String},
-    groupImage:{type:String},
-    roomId:{type:String},
-   
-},{timestamps:true})
+const chatModel =mongoose.models.Chat || mongoose.model<IChat>("Chat", chatSchema);
 
-
-const ChatModel=models.Chat||model<IChat>("Chat",chatSchema)
-export default ChatModel
+export default chatModel;

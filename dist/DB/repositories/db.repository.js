@@ -48,5 +48,8 @@ class DbRepository {
     async findByIdAndUpdate(filter, update, options = { new: true }) {
         return this.model.findByIdAndUpdate(filter, update, options);
     }
+    async findById(filter) {
+        return this.model.findById(filter);
+    }
 }
 exports.DbRepository = DbRepository;
